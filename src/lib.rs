@@ -41,8 +41,8 @@ impl<T: Clone> SearchResponse<T> {
         let mut data = vec![];
         let hits = hits.hits.as_ref().unwrap();
         for hit in hits {
-            if hit._source.is_some() {
-                data.push(hit._source.as_ref().unwrap());
+            if let Some(source) = hit._source.as_ref() {
+                data.push(source);
             }
         }
         data
@@ -63,12 +63,7 @@ impl<T: Clone> SearchResponse<T> {
         data
     }
     pub fn aggregations(&self) -> Option<AggregationResponseParser> {
-        if self.aggregations.is_none() {
-            return None;
-        }
-        Some(AggregationResponseParser::new(
-            self.aggregations.clone().unwrap(),
-        ))
+        Some(AggregationResponseParser::new(self.aggregations.clone()?))
     }
 }
 
