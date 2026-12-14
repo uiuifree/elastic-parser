@@ -49,23 +49,15 @@ impl AggregationResponseBucket {
     }
     pub fn hits(&self) -> Option<Hits<Value>> {
         let values = self.value.get("hits")?;
-        let hits = serde_json::from_value::<Hits<Value>>(values.clone());
-        if hits.is_err() {
-            return None;
-        }
-        return Some(hits.unwrap());
+        serde_json::from_value::<Hits<Value>>(values.clone()).ok()
     }
     pub fn key(&self) -> Option<String> {
-        let key_as_string = self.value.get("key_as_string");
-        if key_as_string.is_some() {
-            let key_as_string = key_as_string.unwrap();
+        if let Some(key_as_string) = self.value.get("key_as_string") {
             if key_as_string.is_string() {
                 return Some(key_as_string.as_str().unwrap().to_string());
             }
         }
-        let key = self.value.get("key");
-        if key.is_some() {
-            let key = key.unwrap();
+        if let Some(key) = self.value.get("key") {
             if key.is_string() {
                 return Some(key.as_str().unwrap().to_string());
             }
@@ -73,7 +65,7 @@ impl AggregationResponseBucket {
                 return Some(key.as_str().unwrap().to_string());
             }
         }
-        return None;
+        None
     }
     pub fn keys(&self) -> Option<Vec<String>> {
         let key = self.value.get("key");
@@ -94,7 +86,7 @@ impl AggregationResponseBucket {
             }
             return Some(response);
         }
-        return None;
+        None
     }
     pub fn doc_count(&self) -> Option<u64> {
         parse_u32(self.value.get("doc_count"))
@@ -107,14 +99,11 @@ impl AggregationResponseBucket {
 }
 
 fn parse_u32(value: Option<&Value>) -> Option<u64> {
-    if value.is_none() {
-        return None;
-    }
-    let value = value.unwrap();
+    let value = value?;
     if value.is_u64() {
         return Some(value.as_u64().unwrap());
     }
-    return None;
+    None
 }
 
 // #[derive(Debug, Default, Clone, Deserialize, Serialize)]
